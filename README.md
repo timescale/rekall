@@ -2,7 +2,8 @@
 
 **Rekall** is a vector search benchmark tool built in Rust. It measures the
 recall-vs-throughput tradeoff across PostgreSQL vector indexes — PRISM,
-pgvector (HNSW and IVFFlat), VectorChord, and pg_pinecone's native engine.
+pgvector (HNSW and IVFFlat), VectorChord, ParadeDB, and pg_pinecone's native
+engine.
 
 ## Why "Rekall"?
 
