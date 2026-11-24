@@ -69,7 +69,7 @@ rekall run --datasets benchmarks/datasets/cohere-1m.toml \
 
 ## Auto-Download
 
-Dataset configs include a `uri` field pointing to the canonical download
+HDF5 dataset configs can include a `uri` field pointing to the canonical download
 source (S3 or HTTP/S). When a benchmark runs and the dataset file isn't
 found locally, it is downloaded automatically with a progress bar.
 
@@ -91,6 +91,7 @@ If the file already exists, no download occurs.
 
 S3 downloads use the AWS SDK (respects `AWS_PROFILE`, `AWS_REGION`,
 etc.). HTTP/S downloads use `reqwest`.
+The MS MARCO Parquet backend instead fetches its public S3 source without AWS credentials.
 
 ## Local Overrides
 
