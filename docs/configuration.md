@@ -253,6 +253,7 @@ Running:
 rekall run benchmarks/cohere-1m.toml
 rekall run benchmarks/cohere-10m-prism-vs-vchordrq.toml
 rekall run benchmarks/cohere-10m-prism-vs-pg_pinecone.toml
+rekall run benchmarks/cohere-10m-prism-vs-paradedb.toml
 
 # A suite you keep outside the repo
 rekall run ~/my-experiments/scaling-test.toml
@@ -265,6 +266,7 @@ benchmarks/
   cohere-{1,5,10,50,100}m.toml     # base suites: default PRISM vs hnsw-m24-halfvec
   cohere-10m-prism-vs-vchordrq.toml
   cohere-10m-prism-vs-pg_pinecone.toml
+  cohere-10m-prism-vs-paradedb.toml
   cohere-100m-ivfflat.toml
   cohere-{10,50,100}m-tuning.toml
   datasets/cohere-{1m,10m,...}.toml
