@@ -432,7 +432,9 @@ SELECT id FROM t WHERE v @@@ pdb.all() ORDER BY v <=> $1 LIMIT $2;
 `shared_preload_libraries = 'pg_search'` and restart. A run against a server
 without it fails with pg_search's own message saying so. Preloading
 pg_search adds its planner hooks to every query on the server, including
-the other backends' queries in a comparison on that server.
+the other backends' queries in a comparison on that server. `rekall infra`
+installs and preloads it when the instance's `extensions` lists `paradedb`
+(see [Cloud Infrastructure](cloud-infrastructure.md#extensions)).
 
 **Build params** (`[index.params]`), all optional. Omitted keys keep
 ParadeDB's default, so the defaults below are ParadeDB's.
