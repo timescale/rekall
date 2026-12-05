@@ -1,0 +1,24 @@
+{
+  "run_id": "msmarco-113m-top100/2026-12-05/m8g.2xlarge-052740",
+  "dataset": "msmarco-113m-top100",
+  "date": "2026-12-05",
+  "time": "05:27:40",
+  "timestamp": "2026-12-05T05:27:40+0000",
+  "instance_type": "m8g.2xlarge",
+  "hostname": "ip-172-31-20-102",
+  "cpu_model": "unknown",
+  "cpu_count": 8,
+  "memory_gb": 30.7,
+  "pg_version": "PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+  "rekall_commit": "3358bf6",
+  "extensions": {
+    "pg_prewarm": "1.2",
+    "pg_search": "0.27.0",
+    "pg_vectorsearch": "0.2.0-dev (93567fd)",
+    "vector": "0.8.7"
+  },
+  "peak_recall": 0.9973,
+  "qps_at_peak": 0.08345961834759733,
+  "num_indexes": 0,
+  "s3_url": "s3://rekall-bench/runs/msmarco-113m-top100/2026-12-05/m8g.2xlarge-052740/"
+}
