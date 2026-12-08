@@ -1,0 +1,300 @@
+{
+  "recall_basis": "id",
+  "points": [
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.5110000000000001,
+      "qps": 570.3270255164313,
+      "p50_latency_us": 1728.0,
+      "p95_latency_us": 1959.0,
+      "p99_latency_us": 2121.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.6279999999999999,
+      "qps": 556.1951800125702,
+      "p50_latency_us": 1790.0,
+      "p95_latency_us": 1948.0,
+      "p99_latency_us": 2185.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.7509999999999998,
+      "qps": 513.2231956355499,
+      "p50_latency_us": 1935.0,
+      "p95_latency_us": 2157.0,
+      "p99_latency_us": 2303.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.8099999999999998,
+      "qps": 464.44661186196646,
+      "p50_latency_us": 2123.0,
+      "p95_latency_us": 2389.0,
+      "p99_latency_us": 2573.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.8519999999999999,
+      "qps": 389.8909085237949,
+      "p50_latency_us": 2519.0,
+      "p95_latency_us": 2879.0,
+      "p99_latency_us": 3175.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.8909999999999999,
+      "qps": 271.96971345271004,
+      "p50_latency_us": 3625.0,
+      "p95_latency_us": 4167.0,
+      "p99_latency_us": 4419.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.918,
+      "qps": 205.60732291041276,
+      "p50_latency_us": 5247.0,
+      "p95_latency_us": 6103.0,
+      "p99_latency_us": 6687.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.941,
+      "qps": 148.07049340049818,
+      "p50_latency_us": 6031.0,
+      "p95_latency_us": 10095.0,
+      "p99_latency_us": 10815.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.953,
+      "qps": 92.5598538294788,
+      "p50_latency_us": 7575.0,
+      "p95_latency_us": 21119.0,
+      "p99_latency_us": 21775.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.967,
+      "qps": 60.408360517095566,
+      "p50_latency_us": 11383.0,
+      "p95_latency_us": 38655.0,
+      "p99_latency_us": 41151.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.974,
+      "qps": 36.09237916632378,
+      "p50_latency_us": 19903.0,
+      "p95_latency_us": 72575.0,
+      "p99_latency_us": 78271.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.985,
+      "qps": 17.954404430859743,
+      "p50_latency_us": 40799.0,
+      "p95_latency_us": 156159.0,
+      "p99_latency_us": 188031.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.986,
+      "qps": 0.685539589856471,
+      "p50_latency_us": 894463.0,
+      "p95_latency_us": 4251647.0,
+      "p99_latency_us": 8863743.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.994,
+      "qps": 0.31818779779832373,
+      "p50_latency_us": 2092031.0,
+      "p95_latency_us": 7884799.0,
+      "p99_latency_us": 22872063.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.994,
+      "qps": 0.16761280744211593,
+      "p50_latency_us": 4370431.0,
+      "p95_latency_us": 14073855.0,
+      "p99_latency_us": 38404095.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.994,
+      "qps": 0.10828860496204902,
+      "p50_latency_us": 8310783.0,
+      "p95_latency_us": 23068671.0,
+      "p99_latency_us": 62783487.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.421,
+      "qps": 4783.773440489859,
+      "p50_latency_us": 194.0,
+      "p95_latency_us": 297.0,
+      "p99_latency_us": 342.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.589,
+      "qps": 3723.1468036784695,
+      "p50_latency_us": 255.0,
+      "p95_latency_us": 382.0,
+      "p99_latency_us": 412.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.715,
+      "qps": 2703.7988373665,
+      "p50_latency_us": 361.0,
+      "p95_latency_us": 499.0,
+      "p99_latency_us": 545.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.8039999999999998,
+      "qps": 1714.0016797216456,
+      "p50_latency_us": 578.0,
+      "p95_latency_us": 799.0,
+      "p99_latency_us": 903.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.8730000000000001,
+      "qps": 1043.590787180531,
+      "p50_latency_us": 901.0,
+      "p95_latency_us": 1292.0,
+      "p99_latency_us": 1670.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.9080000000000004,
+      "qps": 598.8418398816686,
+      "p50_latency_us": 1613.0,
+      "p95_latency_us": 2387.0,
+      "p99_latency_us": 2657.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.924,
+      "qps": 348.535280483767,
+      "p50_latency_us": 2677.0,
+      "p95_latency_us": 4123.0,
+      "p99_latency_us": 4739.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.944,
+      "qps": 195.3590503987279,
+      "p50_latency_us": 4783.0,
+      "p95_latency_us": 7811.0,
+      "p99_latency_us": 9127.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.962,
+      "qps": 104.02709697822084,
+      "p50_latency_us": 9023.0,
+      "p95_latency_us": 14439.0,
+      "p99_latency_us": 16799.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.973,
+      "qps": 57.31329049355912,
+      "p50_latency_us": 16399.0,
+      "p95_latency_us": 26735.0,
+      "p99_latency_us": 31791.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.983,
+      "qps": 24.43501361518959,
+      "p50_latency_us": 38847.0,
+      "p95_latency_us": 57855.0,
+      "p99_latency_us": 68095.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.991,
+      "qps": 9.225963781080424,
+      "p50_latency_us": 104959.0,
+      "p95_latency_us": 146943.0,
+      "p99_latency_us": 147839.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.994,
+      "qps": 2.386592922854625,
+      "p50_latency_us": 386815.0,
+      "p95_latency_us": 718847.0,
+      "p99_latency_us": 813055.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.997,
+      "qps": 1.0065890514033624,
+      "p50_latency_us": 929279.0,
+      "p95_latency_us": 1639423.0,
+      "p99_latency_us": 2000895.0
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.997,
+      "qps": 0.44769901331435374,
+      "p50_latency_us": 2067455.0,
+      "p95_latency_us": 3592191.0,
+      "p99_latency_us": 4153343.0
+    }
+  ],
+  "builds": [
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "build_time_secs": 19990.258564562,
+      "size_bytes": 534272802816,
+      "cache": "prewarmed"
+    },
+    {
+      "index_name": "prism-msmarco-113m",
+      "index_type": "prism",
+      "build_time_secs": 13032.530255004,
+      "size_bytes": 35144482816,
+      "cache": "prewarmed"
+    }
+  ]
+}
