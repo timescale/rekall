@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Recall vs QPS (Pareto)</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; background: white; }
+  body { display: flex; flex-direction: column; font-family: sans-serif; }
+  #header { flex: 0 0 auto; padding: 10px 16px 6px; text-align: center; }
+  #header .title { font-size: 20px; font-weight: 600; color: #222; }
+  #header .meta { margin-top: 4px; font-size: 12px; color: #555; }
+  #plot { flex: 1 1 auto; min-height: 0; width: 100%; }
+</style>
+</head>
+<body>
+<div id="header"><div class="title">Recall vs QPS (Pareto)</div><div class="meta">“pg_vectorsearch main 8a92261 + scan patches (perf/high-recall-main a4594ce), fastscan, default settings; ParadeDB results carried over from the 2026-12-04 run”<br>msmarco-113m-top100  |  2026-12-08  |  m8g.2xlarge, unknown, 8 vCPU, 31 GB<br>PG 18.7  |  shared_buffers=8 GB  |  work_mem=256 MB  |  max_parallel_maintenance_workers=7  |  pg_vectorsearch 0.3.0-dev (8a92261), pgvector 0.8.7</div></div>
+<div id="plot"></div>
+<script>
+var traces = [{
+                x: [-0.5844904370280213, 0.03560376054958807, 0.5949495731359469, 1.0837342246419304, 1.5068910263772641, 1.8446692829617164, 2.046564302448728, 2.4369246167041023, 2.859350221764168, 3.2044127628406365, 3.554525523914762, 3.9992195504583004, 4.526753880861281],
+                y: [1470.1126106259742, 1305.7728216444898, 1076.6580534022398, 841.3330080179035, 569.3658403270437, 391.70985267792435, 258.6733162953842, 159.25697067760652, 89.37556865205552, 49.0121118730861, 19.961992366534123, 7.60716363556696, 2.0273461422684487],
+                customdata: [0.3579000000000003, 0.5089, 0.6445000000000001, 0.7472, 0.8185999999999997, 0.8634999999999997, 0.8855999999999998, 0.9195999999999998, 0.9457999999999996, 0.9609999999999996, 0.9722, 0.982, 0.9892999999999996],
+                text: ["<br>Disk read/query: 0 B<br>Blks read/query: -47.2 (idx -47.2, heap 0.0)<br>Buffer hit: 99.9%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -93.2 (idx -93.2, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -173.6 (idx -173.6, heap 0.0)<br>Buffer hit: 99.9%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -337.2 (idx -337.2, heap 0.0)<br>Buffer hit: 99.8%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -638.4 (idx -638.4, heap 0.0)<br>Buffer hit: 99.6%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -1235.0 (idx -1235.0, heap 0.0)<br>Buffer hit: 99.2%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -2108.0 (idx -2108.0, heap 0.0)<br>Buffer hit: 98.7%<br>Disk busy: 0%","<br>Disk read/query: 6.0 kB<br>Blks read/query: -3705.2 (idx -3705.2, heap 0.0)<br>Buffer hit: 96.6%<br>Disk busy: 1%","<br>Disk read/query: 13.0 kB<br>Blks read/query: -6532.1 (idx -6532.1, heap 0.0)<br>Buffer hit: 75.4%<br>Disk busy: 2%","<br>Disk read/query: 199.5 kB<br>Blks read/query: -11194.2 (idx -11194.2, heap 0.0)<br>Buffer hit: 50.4%<br>Disk busy: 7%","<br>Disk read/query: 509.1 kB<br>Blks read/query: -12016.5 (idx -12016.5, heap 0.0)<br>Buffer hit: 10.4%<br>Disk busy: 10%","<br>Disk read/query: 3.0 MB<br>Blks read/query: -4616.3 (idx -4862.8, heap 246.5)<br>Buffer hit: 2.1%<br>Disk busy: 22%","<br>Disk read/query: 117.7 MB<br>Blks read/query: -2741.7 (idx -3305.8, heap 564.1)<br>Buffer hit: 0.3%<br>Disk busy: 65%"],
+                name: "PRISM",
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "rgb(31,119,180)", width: 3 },
+                marker: { color: "rgb(31,119,180)", size: 8 },
+                legendgroup: "PRISM",
+                hovertemplate: "<b>PRISM</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+            },{
+                x: [-0.2651424618429313, 0.26229349556331777, 0.7791644228618728, 1.1044875893184192, 1.380056037707199, 1.786519282564499, 2.148195150095902, 2.390499915548003, 2.7304552744585875, 3.0785682791331364, 3.4523115069054127, 3.9879660275411903, 4.345427482225549, 5.273401689865035, 5.651486171157496, 5.911799854397525],
+                y: [370.6875141324616, 351.29751738044473, 325.1810445465514, 291.85320950974494, 259.5373487221679, 182.97658997507855, 138.15341383993265, 97.89755216960556, 58.802568025750794, 37.45626980500266, 1.8975595638254408, 0.377132609480088, 0.2482963296320097, 0.1765534728209347, 0.121034016625193, 0.08345961834759733],
+                customdata: [0.43409999999999976, 0.5651999999999999, 0.6854999999999998, 0.7510999999999999, 0.799, 0.8565, 0.8955000000000001, 0.9161, 0.9388, 0.9559999999999998, 0.9693, 0.9817999999999998, 0.9872, 0.9949, 0.9965, 0.9973],
+                text: ["<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 34.5 MB<br>Blks read/query: 2261.4 (idx 2260.2, heap 1.2)<br>Buffer hit: 86.7%<br>Disk busy: 88%","<br>Disk read/query: 171.6 MB<br>Blks read/query: 11859.1 (idx 11778.4, heap 80.8)<br>Buffer hit: 64.4%<br>Disk busy: 93%","<br>Disk read/query: 265.8 MB<br>Blks read/query: 18480.4 (idx 18380.4, heap 100.0)<br>Buffer hit: 66.4%<br>Disk busy: 93%","<br>Disk read/query: 382.0 MB<br>Blks read/query: 26571.8 (idx 26471.8, heap 100.0)<br>Buffer hit: 70.1%<br>Disk busy: 93%","<br>Disk read/query: 689.2 MB<br>Blks read/query: 47559.0 (idx 47459.0, heap 100.0)<br>Buffer hit: 70.7%<br>Disk busy: 93%","<br>Disk read/query: 1.1 GB<br>Blks read/query: 74229.6 (idx 74129.6, heap 100.0)<br>Buffer hit: 68.9%<br>Disk busy: 92%"],
+                name: "paradedb",
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "rgb(255,127,14)", width: 3 },
+                marker: { color: "rgb(255,127,14)", size: 8 },
+                legendgroup: "paradedb",
+                hovertemplate: "<b>paradedb</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+            }];
+var layout = {
+  margin: { t: 20 },
+  xaxis: { title: "Recall@10", tickmode: "array", tickvals: [0.0, 0.4054651081081642, 0.8472978603872034, 1.3862943611198908, 1.7346010553881064, 2.1972245773362196, 2.5123056239761152, 2.9444389791664394, 3.6635616461296454, 4.595119850134589, 5.293304824724491, 6.906754778648553], ticktext: ["0.5", "0.6", "0.7", "0.8", "0.85", "0.9", "0.925", "0.95", "0.975", "0.99", "0.995", "0.999"], range: [0, 6.906754778648553], gridcolor: "#eeeeee" },
+  yaxis: { title: "Queries per second", type: "log", dtick: 1, tickformat: ",.1~f", gridcolor: "#eeeeee" },
+  legend: { x: 0.02, y: 0.02, xanchor: "left", yanchor: "bottom", bgcolor: "rgba(255,255,255,0.9)", bordercolor: "#cccccc", borderwidth: 1 },
+  hovermode: "closest",
+  plot_bgcolor: "white",
+  paper_bgcolor: "white"
+};
+Plotly.newPlot("plot", traces, layout, { responsive: true });
+function showAll() { var d = document.getElementById("plot"); d.data.forEach(function(_,i) { Plotly.restyle(d, {visible: true}, [i]); }); }
+function hideAll() { var d = document.getElementById("plot"); d.data.forEach(function(_,i) { Plotly.restyle(d, {visible: "legendonly"}, [i]); }); }
+</script>
+<div style="position:fixed;top:8px;right:8px;z-index:999;font-family:sans-serif;font-size:13px">
+  <button onclick="showAll()" style="cursor:pointer;padding:4px 10px">All</button>
+  <button onclick="hideAll()" style="cursor:pointer;padding:4px 10px">None</button>
+</div>
+</body>
+</html>
