@@ -1,0 +1,26 @@
+{
+  "run_id": "msmarco-113m-top100/2026-12-09/m8g.2xlarge-045927",
+  "dataset": "msmarco-113m-top100",
+  "date": "2026-12-09",
+  "time": "04:59:27",
+  "timestamp": "2026-12-09T04:59:27+0000",
+  "instance_type": "m8g.2xlarge",
+  "hostname": "ip-172-31-20-102",
+  "cpu_model": "unknown",
+  "cpu_count": 8,
+  "memory_gb": 30.7,
+  "pg_version": "PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+  "rekall_commit": "3358bf6",
+  "extensions": {
+    "pageinspect": "1.13",
+    "pg_prewarm": "1.2",
+    "pg_search": "0.28.0",
+    "pg_vectorsearch": "0.3.0-dev (cef4a3c)",
+    "vector": "0.8.7"
+  },
+  "peak_recall": 0.9973,
+  "qps_at_peak": 0.106885693281024,
+  "num_indexes": 2,
+  "s3_url": "s3://rekall-bench/runs/msmarco-113m-top100/2026-12-09/m8g.2xlarge-045927/",
+  "comment": "pg_vectorsearch main 8a92261 + scan patches + fastscan optimisations (perf/high-recall-opt 330b076), fastscan index, prism.fastscan_bits = 8, adaptive probing (probe_patience 2 and 8), centroid_error_scale 0.25; ParadeDB arm copied from the 2026-12-08 pg_search 0.28.0 run"
+}
