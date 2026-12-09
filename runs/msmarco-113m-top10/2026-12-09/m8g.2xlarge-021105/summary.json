@@ -1,0 +1,282 @@
+{
+  "recall_basis": "id",
+  "points": [
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.5110000000000001,
+      "qps": 494.0198892407408,
+      "p50_latency_us": 2003.0,
+      "p95_latency_us": 2253.0,
+      "p99_latency_us": 2395.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.6279999999999999,
+      "qps": 486.6937917339926,
+      "p50_latency_us": 2035.0,
+      "p95_latency_us": 2231.0,
+      "p99_latency_us": 2495.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.7509999999999998,
+      "qps": 427.9173263725448,
+      "p50_latency_us": 2305.0,
+      "p95_latency_us": 2617.0,
+      "p99_latency_us": 2721.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.8099999999999998,
+      "qps": 373.527368350279,
+      "p50_latency_us": 2651.0,
+      "p95_latency_us": 2973.0,
+      "p99_latency_us": 3107.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.8519999999999999,
+      "qps": 342.7474636687689,
+      "p50_latency_us": 2861.0,
+      "p95_latency_us": 3269.0,
+      "p99_latency_us": 3577.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.8909999999999999,
+      "qps": 241.65855096699664,
+      "p50_latency_us": 4093.0,
+      "p95_latency_us": 4675.0,
+      "p99_latency_us": 4935.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.918,
+      "qps": 180.11267849166435,
+      "p50_latency_us": 5827.0,
+      "p95_latency_us": 6911.0,
+      "p99_latency_us": 7495.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.941,
+      "qps": 132.2464438931237,
+      "p50_latency_us": 6875.0,
+      "p95_latency_us": 11263.0,
+      "p99_latency_us": 11727.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.953,
+      "qps": 84.48957314177855,
+      "p50_latency_us": 8383.0,
+      "p95_latency_us": 23167.0,
+      "p99_latency_us": 24207.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.967,
+      "qps": 56.278103878124135,
+      "p50_latency_us": 12271.0,
+      "p95_latency_us": 40991.0,
+      "p99_latency_us": 43903.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.974,
+      "qps": 33.416562852544736,
+      "p50_latency_us": 20831.0,
+      "p95_latency_us": 80319.0,
+      "p99_latency_us": 86719.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.985,
+      "qps": 17.153623737321766,
+      "p50_latency_us": 43615.0,
+      "p95_latency_us": 162559.0,
+      "p99_latency_us": 198783.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.986,
+      "qps": 4.165045075783827,
+      "p50_latency_us": 157951.0,
+      "p95_latency_us": 676351.0,
+      "p99_latency_us": 987647.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.994,
+      "qps": 1.709711269431894,
+      "p50_latency_us": 326655.0,
+      "p95_latency_us": 1585151.0,
+      "p99_latency_us": 3586047.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.994,
+      "qps": 0.2399510054599796,
+      "p50_latency_us": 3117055.0,
+      "p95_latency_us": 9101311.0,
+      "p99_latency_us": 27295743.0
+    },
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "recall": 0.994,
+      "qps": 0.1553790611252563,
+      "p50_latency_us": 5394431.0,
+      "p95_latency_us": 15638527.0,
+      "p99_latency_us": 44335103.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.3949999999999999,
+      "qps": 3070.7815138952865,
+      "p50_latency_us": 286.0,
+      "p95_latency_us": 592.0,
+      "p99_latency_us": 663.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.507,
+      "qps": 2149.474453496119,
+      "p50_latency_us": 402.0,
+      "p95_latency_us": 864.0,
+      "p99_latency_us": 1017.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.6480000000000001,
+      "qps": 1307.7023669412838,
+      "p50_latency_us": 710.0,
+      "p95_latency_us": 1403.0,
+      "p99_latency_us": 1800.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.7690000000000002,
+      "qps": 771.8431614695895,
+      "p50_latency_us": 1155.0,
+      "p95_latency_us": 2209.0,
+      "p99_latency_us": 2855.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.8560000000000001,
+      "qps": 410.49386516918497,
+      "p50_latency_us": 2261.0,
+      "p95_latency_us": 4319.0,
+      "p99_latency_us": 5119.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.91,
+      "qps": 227.5105792419348,
+      "p50_latency_us": 4011.0,
+      "p95_latency_us": 7483.0,
+      "p99_latency_us": 8191.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.939,
+      "qps": 124.64647144536308,
+      "p50_latency_us": 7171.0,
+      "p95_latency_us": 12863.0,
+      "p99_latency_us": 16087.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.959,
+      "qps": 66.58960030258315,
+      "p50_latency_us": 13735.0,
+      "p95_latency_us": 25071.0,
+      "p99_latency_us": 29871.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.973,
+      "qps": 33.32178178231546,
+      "p50_latency_us": 25615.0,
+      "p95_latency_us": 52831.0,
+      "p99_latency_us": 126335.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.975,
+      "qps": 16.877386462445788,
+      "p50_latency_us": 48991.0,
+      "p95_latency_us": 97791.0,
+      "p99_latency_us": 137215.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.975,
+      "qps": 7.0450080200371294,
+      "p50_latency_us": 113023.0,
+      "p95_latency_us": 286463.0,
+      "p99_latency_us": 458239.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.98,
+      "qps": 4.08069992165056,
+      "p50_latency_us": 232447.0,
+      "p95_latency_us": 373247.0,
+      "p99_latency_us": 448767.0
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "recall": 0.988,
+      "qps": 0.7419348711763644,
+      "p50_latency_us": 1238015.0,
+      "p95_latency_us": 2256895.0,
+      "p99_latency_us": 2373631.0
+    }
+  ],
+  "builds": [
+    {
+      "index_name": "paradedb-msmarco-113m",
+      "index_type": "paradedb",
+      "build_time_secs": 19990.258564562,
+      "size_bytes": 534272802816,
+      "cache": "prewarmed"
+    },
+    {
+      "index_name": "prism-nofs-msmarco-113m",
+      "index_type": "prism",
+      "build_time_secs": 12915.362334435,
+      "size_bytes": 34688221184,
+      "cache": "prewarmed"
+    }
+  ]
+}
