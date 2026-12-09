@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Recall vs QPS (per config)</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; background: white; }
+  body { display: flex; flex-direction: column; font-family: sans-serif; }
+  #header { flex: 0 0 auto; padding: 10px 16px 6px; text-align: center; }
+  #header .title { font-size: 20px; font-weight: 600; color: #222; }
+  #header .meta { margin-top: 4px; font-size: 12px; color: #555; }
+  #plot { flex: 1 1 auto; min-height: 0; width: 100%; }
+</style>
+</head>
+<body>
+<div id="header"><div class="title">Recall vs QPS (per config)</div><div class="meta">“pg_vectorsearch main 8a92261 + scan patches + fastscan optimisations (perf/high-recall-opt 330b076), fastscan index, prism.fastscan_bits = 8, adaptive probing (probe_patience 2 and 8), centroid_error_scale 0.25; ParadeDB arm copied from the 2026-12-08 pg_search 0.28.0 run”<br>msmarco-113m-top10  |  2026-12-09  |  m8g.2xlarge, unknown, 8 vCPU, 31 GB<br>PG 18.7  |  shared_buffers=8 GB  |  work_mem=256 MB  |  max_parallel_maintenance_workers=7  |  pg_vectorsearch 0.3.0-dev (330b076), pgvector 0.8.7</div></div>
+<div id="plot"></div>
+<script>
+var traces = [{
+                x: [1.9550845253313556, 2.4022668644598673, 2.442347035369205, 2.5123056239761152, 2.556365613770146, 2.7339416150349507, 3.316780039849578, 3.4422774074056193, 3.5471512942852343, 3.6635616461296454, 3.8420092048070864, 4.4107760479598666, 4.820281565605036, 4.9548205149898585, 5.109977737428518, 5.806138481293727],
+                y: [1397.9366455112252, 949.3250299037386, 886.8235753179264, 774.8694345002866, 653.9366989275437, 603.2345436229061, 377.8932451582428, 270.89699412695313, 210.0200569154355, 164.0850616959832, 148.2920463560937, 91.64525222606318, 59.72231512360129, 52.23077646272291, 23.999877120629147, 7.577796691958322],
+                customdata: [0.8760000000000001, 0.917, 0.92, 0.925, 0.928, 0.939, 0.9650000000000002, 0.969, 0.972, 0.975, 0.979, 0.988, 0.992, 0.993, 0.994, 0.997],
+                text: ["<br>Disk read/query: 0 B<br>Blks read/query: -745.8 (idx -745.8, heap 0.0)<br>Buffer hit: 99.8%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -1216.8 (idx -1216.8, heap 0.0)<br>Buffer hit: 98.8%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -1287.1 (idx -1287.1, heap 0.0)<br>Buffer hit: 98.7%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -1550.8 (idx -1550.8, heap 0.0)<br>Buffer hit: 99.1%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -1841.2 (idx -1841.2, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -2024.5 (idx -2024.5, heap 0.0)<br>Buffer hit: 99.6%<br>Disk busy: 0%","<br>Disk read/query: 328 B<br>Blks read/query: -3188.6 (idx -3188.6, heap 0.0)<br>Buffer hit: 81.6%<br>Disk busy: 0%","<br>Disk read/query: 6.7 kB<br>Blks read/query: -4268.6 (idx -4268.6, heap 0.0)<br>Buffer hit: 77.3%<br>Disk busy: 2%","<br>Disk read/query: 737 B<br>Blks read/query: -5776.1 (idx -5776.1, heap 0.0)<br>Buffer hit: 69.7%<br>Disk busy: 0%","<br>Disk read/query: 30.1 kB<br>Blks read/query: -6911.4 (idx -6911.4, heap 0.0)<br>Buffer hit: 58.1%<br>Disk busy: 3%","<br>Disk read/query: 573 B<br>Blks read/query: -8243.7 (idx -8243.7, heap 0.0)<br>Buffer hit: 80.3%<br>Disk busy: 0%","<br>Disk read/query: 100.8 kB<br>Blks read/query: -11170.3 (idx -11170.3, heap 0.0)<br>Buffer hit: 19.7%<br>Disk busy: 8%","<br>Disk read/query: 43.5 kB<br>Blks read/query: -17745.6 (idx -17745.6, heap 0.0)<br>Buffer hit: 13.7%<br>Disk busy: 4%","<br>Disk read/query: 231.6 kB<br>Blks read/query: -18394.7 (idx -18394.7, heap 0.0)<br>Buffer hit: 9.3%<br>Disk busy: 10%","<br>Disk read/query: 357.7 kB<br>Blks read/query: -17142.7 (idx -17142.7, heap 0.0)<br>Buffer hit: 1.4%<br>Disk busy: 8%","<br>Disk read/query: 15.0 MB<br>Blks read/query: -9064.2 (idx -9104.8, heap 40.5)<br>Buffer hit: 0.2%<br>Disk busy: 39%"],
+                name: "prism-msmarco-113m",
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "rgb(31,119,180)", width: 3 },
+                marker: { color: "rgb(31,119,180)", size: 8 },
+                legendgroup: "prism-msmarco-113m",
+                hovertemplate: "<b>prism-msmarco-113m</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+            },{
+                    x: [1.9550845253313556, 2.6337125814563787, 2.7339416150349507, 3.1523190081791297, 4.329720681971944, 5.109977737428518, 5.806138481293727, 5.806138481293727],
+                    y: [1373.5131719913193, 589.518363497023, 418.4310509314275, 292.40450069007466, 91.16759247356823, 18.371411144832855, 7.196945270973628, 4.543696547953809],
+                    customdata: [0.8760000000000001, 0.933, 0.939, 0.959, 0.987, 0.994, 0.997, 0.997],
+                    text: ["<br>Disk read/query: 0 B<br>Blks read/query: -739.8 (idx -739.8, heap 0.0)<br>Buffer hit: 94.6%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -2085.4 (idx -2085.4, heap 0.0)<br>Buffer hit: 97.8%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -3010.4 (idx -3010.4, heap 0.0)<br>Buffer hit: 98.9%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: -4227.0 (idx -4227.0, heap 0.0)<br>Buffer hit: 93.2%<br>Disk busy: 0%","<br>Disk read/query: 3.9 kB<br>Blks read/query: -12655.2 (idx -12655.2, heap 0.0)<br>Buffer hit: 30.1%<br>Disk busy: 1%","<br>Disk read/query: 1.9 MB<br>Blks read/query: -19410.2 (idx -19410.4, heap 0.1)<br>Buffer hit: 1.1%<br>Disk busy: 18%","<br>Disk read/query: 16.8 MB<br>Blks read/query: -10622.9 (idx -10693.3, heap 70.4)<br>Buffer hit: 0.1%<br>Disk busy: 41%","<br>Disk read/query: 36.4 MB<br>Blks read/query: -7708.3 (idx -7786.8, heap 78.5)<br>Buffer hit: 0.0%<br>Disk busy: 51%"],
+                    type: "scatter",
+                    mode: "markers",
+                    marker: { color: "rgb(31,119,180)", size: 5, opacity: 0.4 },
+                    legendgroup: "prism-msmarco-113m",
+                    showlegend: false,
+                    hovertemplate: "<b>prism-msmarco-113m</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+                },{
+                x: [0.04400710072883287, 0.5236463121950516, 1.103952755299426, 1.450010175505997, 1.7503742530651996, 2.1009965452416646, 2.415478143356238, 2.769405695679659, 3.0094673019441425, 3.377690933986813, 3.623314765621052, 4.184591440069878, 4.2545990249873755, 5.109977737428518],
+                y: [494.0198892407408, 486.6937917339926, 427.9173263725448, 373.527368350279, 342.7474636687689, 241.65855096699664, 180.11267849166435, 132.2464438931237, 84.48957314177855, 56.278103878124135, 33.416562852544736, 17.153623737321766, 4.165045075783827, 1.709711269431894],
+                customdata: [0.5110000000000001, 0.6279999999999999, 0.7509999999999998, 0.8099999999999998, 0.8519999999999999, 0.8909999999999999, 0.918, 0.941, 0.953, 0.967, 0.974, 0.985, 0.986, 0.994],
+                text: ["<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 0 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 7.3 MB<br>Blks read/query: 6675.1 (idx 6673.2, heap 1.9)<br>Buffer hit: 82.5%<br>Disk busy: 54%","<br>Disk read/query: 26.1 MB<br>Blks read/query: 15035.5 (idx 15025.5, heap 10.0)<br>Buffer hit: 77.8%<br>Disk busy: 65%"],
+                name: "paradedb-msmarco-113m",
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "rgb(255,127,14)", width: 3 },
+                marker: { color: "rgb(255,127,14)", size: 8 },
+                legendgroup: "paradedb-msmarco-113m",
+                hovertemplate: "<b>paradedb-msmarco-113m</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+            },{
+                    x: [5.109977737428518, 5.109977737428518],
+                    y: [0.2399510054599796, 0.1553790611252563],
+                    customdata: [0.994, 0.994],
+                    text: ["<br>Disk read/query: 286.3 MB<br>Blks read/query: 29240.4 (idx 29230.4, heap 10.0)<br>Buffer hit: 77.8%<br>Disk busy: 89%","<br>Disk read/query: 492.9 MB<br>Blks read/query: 51027.9 (idx 51017.9, heap 10.0)<br>Buffer hit: 74.8%<br>Disk busy: 88%"],
+                    type: "scatter",
+                    mode: "markers",
+                    marker: { color: "rgb(255,127,14)", size: 5, opacity: 0.4 },
+                    legendgroup: "paradedb-msmarco-113m",
+                    showlegend: false,
+                    hovertemplate: "<b>paradedb-msmarco-113m</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+                }];
+var layout = {
+  margin: { t: 20 },
+  xaxis: { title: "Recall@10", tickmode: "array", tickvals: [0.0, 0.4054651081081642, 0.8472978603872034, 1.3862943611198908, 1.7346010553881064, 2.1972245773362196, 2.5123056239761152, 2.9444389791664394, 3.6635616461296454, 4.595119850134589, 5.293304824724491, 6.906754778648553], ticktext: ["0.5", "0.6", "0.7", "0.8", "0.85", "0.9", "0.925", "0.95", "0.975", "0.99", "0.995", "0.999"], range: [0, 6.906754778648553], gridcolor: "#eeeeee" },
+  yaxis: { title: "Queries per second", type: "log", dtick: 1, tickformat: ",.1~f", gridcolor: "#eeeeee" },
+  legend: { x: 0.02, y: 0.02, xanchor: "left", yanchor: "bottom", bgcolor: "rgba(255,255,255,0.9)", bordercolor: "#cccccc", borderwidth: 1 },
+  hovermode: "closest",
+  plot_bgcolor: "white",
+  paper_bgcolor: "white"
+};
+Plotly.newPlot("plot", traces, layout, { responsive: true });
+function showAll() { var d = document.getElementById("plot"); d.data.forEach(function(_,i) { Plotly.restyle(d, {visible: true}, [i]); }); }
+function hideAll() { var d = document.getElementById("plot"); d.data.forEach(function(_,i) { Plotly.restyle(d, {visible: "legendonly"}, [i]); }); }
+</script>
+<div style="position:fixed;top:8px;right:8px;z-index:999;font-family:sans-serif;font-size:13px">
+  <button onclick="showAll()" style="cursor:pointer;padding:4px 10px">All</button>
+  <button onclick="hideAll()" style="cursor:pointer;padding:4px 10px">None</button>
+</div>
+</body>
+</html>
