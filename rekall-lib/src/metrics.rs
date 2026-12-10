@@ -426,6 +426,33 @@ pub struct IndexBuildResult {
     /// segment and cluster counts), where build params are only targets.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub index_layout: Option<serde_json::Value>,
+    /// The settings the built index actually uses: its explicit options
+    /// plus whatever the extension reports about automatic, default,
+    /// calibrated or derived values. Absent when nothing could be read and
+    /// in result files that predate the field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub index_settings: Option<Vec<IndexSetting>>,
+}
+
+/// One effective setting of a built index.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct IndexSetting {
+    pub name: String,
+    pub value: String,
+    /// Where the value comes from: `option` for an explicit reloption, or
+    /// the extension's own label (`auto`, `default`, `calibrated`,
+    /// `derived`, ...).
+    pub source: String,
+}
+
+impl IndexSetting {
+    pub fn new(name: impl Into<String>, value: impl Into<String>, source: &str) -> Self {
+        Self {
+            name: name.into(),
+            value: value.into(),
+            source: source.to_string(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

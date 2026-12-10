@@ -387,6 +387,25 @@ Every run captures and outputs:
 This information is printed to stdout at the start of each run and
 included in JSON output under `config` and `pg_runtime` keys.
 
+Each index build also records `index_settings`, the settings the index
+actually uses, as `{name, value, source}` entries. They list the
+`CREATE INDEX` options (source `option`) and what the extension reports
+about the rest:
+
+| Backend | Reported beyond the explicit options |
+|---------|--------------------------------------|
+| PRISM | Every setting, from `prism_index_settings()`, with automatic values resolved (`auto`, `default`, `derived`, ...) |
+| ParadeDB | Cluster count, average cluster size and replication, segments, router, and the quantization chosen (`derived`, `auto`) |
+| pg_pinecone | The calibrated probes, rescore pool and recall (`calibrated`); not the list count |
+| VectorChord | The keys of the `options` TOML, one each, and the centroid tree height (`derived`) |
+| pgvector HNSW/IVFFlat | Nothing more; rekall always sets `m`, `ef_construction` and `lists` |
+
+They are read after the timed build. If the extension cannot report them,
+only the explicit options are recorded. A reused index whose saved build
+lacks them gets them from the live index. The run page lists them under
+"Index settings"; for older results it lists the config params that were
+set, as `config`.
+
 ## CLI Reference
 
 ```
@@ -463,7 +482,9 @@ ParadeDB's default, so the defaults below are ParadeDB's.
 | `quantization` | `[1, 1]` | Bits per quantization layer, in scoring order; `0` turns quantization off |
 
 The build result records `index_layout`, the segment and cluster counts
-ParadeDB actually built, next to the requested params.
+ParadeDB actually built, next to the requested params, and its
+`index_settings` include the cluster size and replication those produced
+(see [Run Traceability](#run-traceability)).
 
 **Search params.** Sweep `paradedb.vector_cluster_max_probe` (default 100,
 minimum 1, so unlike PRISM's `prism.nprobe` there is no `0` = auto). It

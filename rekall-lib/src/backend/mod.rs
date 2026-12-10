@@ -22,7 +22,7 @@ use tracing::info;
 
 use crate::config::{ConnectionConfig, IndexConfig, Metric, QueryMode};
 use crate::error::{Error, Result};
-use crate::metrics::IndexBuildResult;
+use crate::metrics::{IndexBuildResult, IndexSetting};
 use crate::progress::ProgressTx;
 
 use pg_vector_type::PgVector;
@@ -495,6 +495,7 @@ pub trait IndexBackend: Send + Sync {
             tracing::warn!("Cannot read the layout of '{}': {e}", self.index_name());
             None
         });
+        let index_settings = self.recorded_index_settings().await;
 
         Ok(IndexBuildResult {
             index_name: self.index_name().to_string(),
@@ -509,6 +510,7 @@ pub trait IndexBackend: Send + Sync {
                 .unwrap_or(serde_json::Value::Null),
             monitor: monitor_result,
             index_layout,
+            index_settings,
         })
     }
 
@@ -543,6 +545,32 @@ pub trait IndexBackend: Send + Sync {
             .await?;
         let size: i64 = row.get(0);
         Ok(size as u64)
+    }
+
+    /// The settings the built index actually uses, recorded as
+    /// `IndexBuildResult::index_settings`. Default: its explicit options.
+    /// Backends whose extension reports automatic, default or calibrated
+    /// values add those (see `merge_settings`).
+    async fn index_settings(&self) -> Result<Vec<IndexSetting>> {
+        self.pg().explicit_index_options(self.index_name()).await
+    }
+
+    /// `index_settings`, falling back to the explicit options when the
+    /// extension cannot report them (e.g. a version without the function).
+    /// Never fails: the index is built, and a missing record must not
+    /// discard it.
+    async fn recorded_index_settings(&self) -> Option<Vec<IndexSetting>> {
+        let name = self.index_name();
+        let err = match self.index_settings().await {
+            Ok(settings) => return Some(settings),
+            Err(e) => e,
+        };
+        tracing::warn!("Cannot read the settings of '{name}' from its extension: {err}");
+        self.pg()
+            .explicit_index_options(name)
+            .await
+            .inspect_err(|e| tracing::warn!("Cannot read the options of '{name}': {e}"))
+            .ok()
     }
 
     async fn index_exists(&self) -> Result<bool> {
@@ -596,6 +624,21 @@ pub trait IndexBackend: Send + Sync {
         }
         Ok(())
     }
+}
+
+/// Explicit options followed by what the extension reports about the
+/// settings that were not set explicitly.
+pub(crate) fn merge_settings(
+    explicit: Vec<IndexSetting>,
+    reported: Vec<IndexSetting>,
+) -> Vec<IndexSetting> {
+    let unset: Vec<IndexSetting> = reported
+        .into_iter()
+        .filter(|r| !explicit.iter().any(|e| e.name == r.name))
+        .collect();
+    let mut merged = explicit;
+    merged.extend(unset);
+    merged
 }
 
 #[derive(Default)]
@@ -808,6 +851,22 @@ pub trait DataLoader: Send + Sync {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn merge_settings_keeps_explicit_options_and_adds_unset_ones() {
+        let explicit = vec![IndexSetting::new("target_recall", "0.9", "option")];
+        let reported = vec![
+            IndexSetting::new("target_recall", "0.8999999761581421", "calibrated"),
+            IndexSetting::new("nprobe", "12", "calibrated"),
+        ];
+        assert_eq!(
+            merge_settings(explicit, reported),
+            vec![
+                IndexSetting::new("target_recall", "0.9", "option"),
+                IndexSetting::new("nprobe", "12", "calibrated"),
+            ]
+        );
+    }
 
     fn arm(name: &str, index_type: &str, physical_index: Option<&str>) -> IndexConfig {
         IndexConfig {

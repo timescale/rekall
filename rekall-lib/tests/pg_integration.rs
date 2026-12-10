@@ -41,6 +41,17 @@ fn test_connection(dsn: &str) -> ConnectionConfig {
     }
 }
 
+/// The value and source a build recorded for setting `name`.
+fn setting(build: &rekall_lib::metrics::IndexBuildResult, name: &str) -> Option<(String, String)> {
+    build
+        .index_settings
+        .as_ref()
+        .expect("the build records its settings")
+        .iter()
+        .find(|s| s.name == name)
+        .map(|s| (s.value.clone(), s.source.clone()))
+}
+
 // ---------- PgConnection tests ----------
 
 #[tokio::test]
@@ -237,6 +248,9 @@ async fn backend_pgvector_hnsw_lifecycle() {
     let build_result = backend.build_index().await.unwrap();
     assert_eq!(build_result.index_name, "test-hnsw");
     assert!(build_result.index_size_bytes > 0);
+    let option = |v: &str| Some((v.to_string(), "option".to_string()));
+    assert_eq!(setting(&build_result, "m"), option("4"));
+    assert_eq!(setting(&build_result, "ef_construction"), option("16"));
     assert!(backend.index_exists().await.unwrap());
 
     // Set search params
@@ -317,6 +331,18 @@ async fn backend_pg_vectorsearch_lifecycle() {
     let build_result = backend.build_index().await.unwrap();
     assert_eq!(build_result.index_name, "test-prism");
     assert!(build_result.index_size_bytes > 0);
+    // PRISM reports its own settings, explicit and automatic alike.
+    assert_eq!(
+        setting(&build_result, "nlist"),
+        Some(("4".to_string(), "option".to_string()))
+    );
+    let sources: Vec<&str> = build_result
+        .index_settings
+        .iter()
+        .flatten()
+        .map(|s| s.source.as_str())
+        .collect();
+    assert!(sources.iter().any(|&s| s != "option"), "{sources:?}");
 
     let mut search_params = HashMap::new();
     search_params.insert("prism.nprobe".to_string(), toml::Value::Integer(2));
@@ -407,11 +433,18 @@ async fn backend_pg_pinecone_lifecycle() {
     assert!(!backend.index_exists().await.unwrap());
     let build_result = backend.build_index().await.unwrap();
     assert!(build_result.index_size_bytes > 0);
-    let create_sql = build_result.create_sql.unwrap();
+    let create_sql = build_result.create_sql.clone().unwrap();
     assert!(
         create_sql.contains("USING pinecone (v vector_l2_ops) WITH (mode = 'local'"),
         "{create_sql}"
     );
+    assert_eq!(
+        setting(&build_result, "mode"),
+        Some(("local".to_string(), "option".to_string()))
+    );
+    let (nprobe, source) = setting(&build_result, "nprobe").expect("calibrated nprobe");
+    assert_eq!(source, "calibrated");
+    assert!(nprobe.parse::<u32>().is_ok_and(|n| n >= 1), "{nprobe}");
 
     // The build calibrated: a clustered index reports its probe count.
     let idx_sql = "idx_rekall__rekall_test_pg_pinecone_test_pg_pinecone";
@@ -446,6 +479,83 @@ async fn backend_pg_pinecone_lifecycle() {
     backend.drop_index().await.unwrap();
     assert!(!backend.index_exists().await.unwrap());
 
+    client
+        .execute(&format!("DROP TABLE IF EXISTS {table} CASCADE"), &[])
+        .await
+        .unwrap();
+}
+
+/// VectorChord is opt-in: vchord must be installed and preloaded.
+fn has_vchord() -> bool {
+    std::env::var("REKALL_TEST_VCHORD")
+        .map(|v| v == "1" || v == "true")
+        .unwrap_or(false)
+}
+
+#[tokio::test]
+async fn backend_vchordrq_records_its_settings() {
+    let dsn = require_pg!();
+    if !has_vchord() {
+        eprintln!("Skipping VectorChord test: set REKALL_TEST_VCHORD=1");
+        return;
+    }
+
+    let conn = test_connection(&dsn);
+    let table = "_rekall_test_vchordrq";
+    let dim = 3;
+
+    let pg = PgConnection::new(&conn, table, dim, Metric::Euclidean);
+    pg.create_table().await.unwrap();
+    let client = pg.open_connection().await.unwrap();
+    client
+        .execute(
+            &format!(
+                "INSERT INTO {table} (id, v) SELECT i, \
+                 ARRAY[i, i * 2, i * 3]::real[]::vector \
+                 FROM generate_series(0, 1999) i"
+            ),
+            &[],
+        )
+        .await
+        .unwrap();
+
+    let idx_config = IndexConfig {
+        index_type: "vchordrq".to_string(),
+        name: "test-vchordrq".to_string(),
+        params: toml::Value::try_from(toml::toml! {
+            lists = [10]
+            build_threads = 1
+        })
+        .unwrap(),
+        gucs: HashMap::new(),
+        table_parallel_workers: None,
+        physical_index: None,
+    };
+    let backend = BackendRegistry::new()
+        .create(
+            &conn,
+            table,
+            dim,
+            Metric::Euclidean,
+            &idx_config,
+            None,
+            rekall_lib::config::QueryMode::Default,
+            None,
+        )
+        .await
+        .unwrap();
+
+    let build = backend.build_index().await.unwrap();
+    let option = |v: &str| Some((v.to_string(), "option".to_string()));
+    assert_eq!(setting(&build, "build.internal.lists"), option("[10]"));
+    assert_eq!(setting(&build, "residual_quantization"), option("true"));
+    // The root above one level of lists.
+    assert_eq!(
+        setting(&build, "height_of_root"),
+        Some(("2".to_string(), "derived".to_string()))
+    );
+
+    backend.drop_index().await.unwrap();
     client
         .execute(&format!("DROP TABLE IF EXISTS {table} CASCADE"), &[])
         .await
@@ -531,15 +641,34 @@ async fn backend_paradedb_lifecycle() {
     assert!(!backend.index_exists().await.unwrap());
     let build = backend.build_index().await.unwrap();
     assert!(build.index_size_bytes > 0);
-    let create_sql = build.create_sql.unwrap();
+    let create_sql = build.create_sql.clone().unwrap();
     assert!(
         create_sql.contains("USING paradedb (v vector_l2_ops) WITH (target_segment_count = 1)"),
         "{create_sql}"
     );
-    let layout = build.index_layout.expect("ParadeDB reports its layout");
+    let layout = build
+        .index_layout
+        .clone()
+        .expect("ParadeDB reports its layout");
     assert_eq!(layout["segments"], 1, "{layout}");
     assert_eq!(layout["ivf_segments"], 1, "{layout}");
     assert_eq!(layout["vectors"], 2000, "{layout}");
+    assert_eq!(
+        setting(&build, "target_segment_count"),
+        Some(("1".to_string(), "option".to_string()))
+    );
+    for derived in [
+        "clusters",
+        "avg_cluster_size",
+        "avg_replication",
+        "quantization",
+    ] {
+        assert!(
+            setting(&build, derived).is_some(),
+            "{derived}: {:?}",
+            build.index_settings
+        );
+    }
 
     backend
         .validate_query_plan(&[0.0, 0.0, 0.0], 5)

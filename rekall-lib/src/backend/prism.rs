@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::{ConnectionConfig, IndexConfig, Metric};
 use crate::error::Result;
+use crate::metrics::IndexSetting;
 
 use super::postgres::PgConnection;
 use super::{pg_backend_field_accessors, IndexBackend};
@@ -123,6 +124,29 @@ impl IndexBackend for PrismBackend {
 
     fn build_params_json(&self) -> serde_json::Value {
         serde_json::to_value(&self.params).unwrap_or_default()
+    }
+
+    /// PRISM reports every setting itself, explicit or not, through
+    /// `prism_index_settings()`.
+    async fn index_settings(&self) -> Result<Vec<IndexSetting>> {
+        let rows = self
+            .pg
+            .client()
+            .query(
+                "SELECT name, setting, source FROM prism_index_settings($1::text::regclass)",
+                &[&self.pg.index_sql_name(self.index_name())],
+            )
+            .await?;
+        Ok(rows
+            .iter()
+            .filter_map(|r| {
+                Some(IndexSetting {
+                    name: r.get::<_, Option<String>>(0)?,
+                    value: r.get::<_, Option<String>>(1)?,
+                    source: r.get::<_, Option<String>>(2).unwrap_or_default(),
+                })
+            })
+            .collect())
     }
 }
 

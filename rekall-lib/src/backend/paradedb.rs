@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::{ConnectionConfig, IndexConfig, Metric};
 use crate::error::{Error, Result};
+use crate::metrics::IndexSetting;
 
 use super::postgres::PgConnection;
 use super::{pg_backend_field_accessors, IndexBackend};
@@ -118,6 +119,29 @@ impl ParadedbBackend {
         }
     }
 
+    /// Schema of ParadeDB's vector diagnostics: `pdb` in the releases that
+    /// moved them there, `paradedb` before.
+    async fn diagnostics_schema(&self) -> Result<&'static str> {
+        let row = self
+            .pg
+            .client()
+            .query_opt(
+                "SELECT n.nspname = 'pdb' FROM pg_proc p \
+                 JOIN pg_namespace n ON n.oid = p.pronamespace \
+                 WHERE p.proname = 'vector_info' AND n.nspname IN ('pdb', 'paradedb') \
+                 ORDER BY n.nspname = 'pdb' DESC LIMIT 1",
+                &[],
+            )
+            .await?;
+        match row.map(|r| r.get::<_, bool>(0)) {
+            Some(true) => Ok("pdb"),
+            Some(false) => Ok("paradedb"),
+            None => Err(Error::Config(
+                "pg_search has no vector_info() function to describe the index".into(),
+            )),
+        }
+    }
+
     fn opclass_for_metric(metric: Metric) -> &'static str {
         match metric {
             Metric::Angular => "vector_cosine_ops",
@@ -211,22 +235,67 @@ impl IndexBackend for ParadedbBackend {
 
     async fn index_layout(&self) -> Result<Option<serde_json::Value>> {
         let idx = self.pg.index_sql_name(&self.name);
-        let row = self
-            .pg
-            .client()
-            .query_one(
-                "SELECT json_build_object( \
-                     'segments', count(*), \
-                     'ivf_segments', count(*) FILTER (WHERE vector_format = 'ivf'), \
-                     'vectors', sum(vector_num_vectors)::bigint, \
-                     'centroids', sum(vector_num_centroids)::bigint, \
-                     'quantized_rows', sum(vector_total_rows)::bigint, \
-                     'quantization', string_agg(DISTINCT layers::text, ' ')) \
-                 FROM paradedb.vector_info($1::text::regclass, 'v')",
-                &[&idx],
-            )
-            .await?;
+        let sql = format!(
+            "SELECT json_build_object( \
+                 'segments', count(*), \
+                 'ivf_segments', count(*) FILTER (WHERE vector_format = 'ivf'), \
+                 'vectors', sum(vector_num_vectors)::bigint, \
+                 'centroids', sum(vector_num_centroids)::bigint, \
+                 'quantized_rows', sum(vector_total_rows)::bigint, \
+                 'quantization', string_agg(DISTINCT layers::text, ' ')) \
+             FROM {}.vector_info($1::text::regclass, 'v')",
+            self.diagnostics_schema().await?
+        );
+        let row = self.pg.client().query_one(&sql, &[&idx]).await?;
         Ok(Some(row.get(0)))
+    }
+
+    /// The explicit options, then what the build produced: the cluster
+    /// count, size and replication that `target_leaf_size` and
+    /// `replication` aim for, and the quantization ParadeDB chose. Option
+    /// defaults themselves are not exposed by ParadeDB.
+    async fn index_settings(&self) -> Result<Vec<IndexSetting>> {
+        let idx = self.pg.index_sql_name(&self.name);
+        let schema = self.diagnostics_schema().await?;
+        let explicit = self.pg.explicit_index_options(&self.name).await?;
+        let sql = format!(
+            "SELECT v.name, v.value, v.source \
+             FROM ( \
+                 SELECT count(*)::text AS segments, \
+                        string_agg(DISTINCT vector_format, ' ') AS formats, \
+                        string_agg(DISTINCT vector_router, ' ') AS routers, \
+                        sum(vector_num_centroids)::text AS clusters, \
+                        round(sum(vector_total_rows) \
+                              / nullif(sum(vector_num_centroids), 0), 1)::text AS avg_size, \
+                        round(sum(vector_total_rows) \
+                              / nullif(sum(vector_num_vectors) \
+                                       FILTER (WHERE vector_format = 'ivf'), 0), 2)::text \
+                            AS avg_replication \
+                 FROM {schema}.vector_info($1::text::regclass, 'v')) i, \
+             ( \
+                 SELECT CASE bool_or(quantized) \
+                             WHEN true THEN '[' || array_to_string(max(layers), ',') || ']' \
+                             WHEN false THEN '0' END AS quantization, \
+                        max(bytes_per_row)::text AS bytes_per_row \
+                 FROM {schema}.vector_config($1::text::regclass, 'v')) c, \
+             LATERAL (VALUES \
+                 ('quantization', c.quantization, 'auto'), \
+                 ('quantized_bytes_per_row', c.bytes_per_row, 'derived'), \
+                 ('segments', i.segments, 'derived'), \
+                 ('vector_format', i.formats, 'derived'), \
+                 ('router', i.routers, 'derived'), \
+                 ('clusters', i.clusters, 'derived'), \
+                 ('avg_cluster_size', i.avg_size, 'derived'), \
+                 ('avg_replication', i.avg_replication, 'derived') \
+             ) v(name, value, source) \
+             WHERE v.value IS NOT NULL"
+        );
+        let rows = self.pg.client().query(&sql, &[&idx]).await?;
+        let reported = rows
+            .iter()
+            .map(|r| IndexSetting::new(r.get::<_, String>(0), r.get::<_, String>(1), r.get(2)))
+            .collect();
+        Ok(super::merge_settings(explicit, reported))
     }
 
     /// The default check only covers the standard query shape. Here both
