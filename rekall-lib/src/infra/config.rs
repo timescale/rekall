@@ -1017,17 +1017,28 @@ git_ref = "feat/parallel-build"
             .is_ok());
     }
 
-    /// Reads only the committed files, not the machine's global infra.toml.
+    /// Reads only the files git tracks, not untracked local configs next to
+    /// them or the machine's global infra.toml.
     #[test]
     fn committed_instance_configs_list_known_extensions() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../infra/instances");
+        let tracked = match std::process::Command::new("git")
+            .args(["ls-files", "-z", "--", "*.toml"])
+            .current_dir(&dir)
+            .output()
+        {
+            Ok(out) if out.status.success() => out.stdout,
+            _ => {
+                eprintln!("Skipping: {} is not a git checkout", dir.display());
+                return;
+            }
+        };
         let mut checked = 0;
-        for entry in std::fs::read_dir(&dir).unwrap() {
-            let path = entry.unwrap().path();
-            let name = path.file_name().unwrap().to_string_lossy().to_string();
-            if !name.ends_with(".toml") || name.ends_with(".local.toml") {
+        for name in String::from_utf8(tracked).unwrap().split_terminator('\0') {
+            if name.ends_with(".local.toml") {
                 continue;
             }
+            let path = dir.join(name);
             let cfg: InfraConfig = toml::from_str(&std::fs::read_to_string(&path).unwrap())
                 .unwrap_or_else(|e| panic!("{name}: {e}"));
             cfg.validate_extensions()
