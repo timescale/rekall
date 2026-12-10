@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::{ConnectionConfig, IndexConfig, Metric};
 use crate::error::Result;
+use crate::metrics::IndexSetting;
 
 use super::pg_vector_type::PgVector;
 use super::postgres::PgConnection;
@@ -208,6 +209,33 @@ impl VchordrqBackend {
     }
 }
 
+/// One `option` setting per key of a VectorChord `options` TOML, named by
+/// its dotted path. A body that does not parse is kept whole.
+fn flatten_options_toml(body: &str) -> Vec<IndexSetting> {
+    fn walk(prefix: &str, table: &toml::Table, out: &mut Vec<IndexSetting>) {
+        for (key, value) in table {
+            let name = if prefix.is_empty() {
+                key.clone()
+            } else {
+                format!("{prefix}.{key}")
+            };
+            match value {
+                toml::Value::Table(t) if !t.is_empty() => walk(&name, t, out),
+                toml::Value::String(s) => out.push(IndexSetting::new(name, s.as_str(), "option")),
+                v => out.push(IndexSetting::new(name, v.to_string(), "option")),
+            }
+        }
+    }
+    match body.parse::<toml::Table>() {
+        Ok(table) => {
+            let mut out = Vec::new();
+            walk("", &table, &mut out);
+            out
+        }
+        Err(_) => vec![IndexSetting::new("options", body, "option")],
+    }
+}
+
 /// VectorChord options TOML. Kept off the backend so tests can check the
 /// string without a connection.
 fn options_body(params: &VchordrqParams) -> String {
@@ -312,6 +340,42 @@ impl IndexBackend for VchordrqBackend {
         serde_json::to_value(&self.params).unwrap_or_default()
     }
 
+    /// The keys of the `options` TOML, one setting each, and the height of
+    /// the centroid tree. Options VectorChord fills in are not reported.
+    async fn index_settings(&self) -> Result<Vec<IndexSetting>> {
+        let mut settings: Vec<IndexSetting> = self
+            .pg
+            .explicit_index_options(&self.name)
+            .await?
+            .into_iter()
+            .flat_map(|o| match o.name.as_str() {
+                "options" => flatten_options_toml(&o.value),
+                _ => vec![o],
+            })
+            .collect();
+        // A height above the root's makes the prewarm read only the metapage.
+        let row = self
+            .pg
+            .client()
+            .query_one(
+                "SELECT vchordrq_prewarm($1::text::regclass, 2147483647)",
+                &[&self.pg.index_sql_name(&self.name)],
+            )
+            .await?;
+        let report: String = row.get(0);
+        if let Some(height) = report
+            .lines()
+            .find_map(|l| l.strip_prefix("height of root: "))
+        {
+            settings.push(IndexSetting::new(
+                "height_of_root",
+                height.trim(),
+                "derived",
+            ));
+        }
+        Ok(settings)
+    }
+
     /// `vector` indexes the bare `v` column; the rabitq variants index a
     /// parenthesized quantize expression (an expression index — no
     /// materialized column, so the shared table is never modified).
@@ -375,6 +439,50 @@ impl IndexBackend for VchordrqBackend {
 mod tests {
     use super::*;
     use crate::config::IndexConfig;
+
+    #[test]
+    fn options_toml_flattens_to_one_setting_per_key() {
+        let body = "residual_quantization = true\n\
+                    [build.internal]\n\
+                    lists = [1000, 10]\n\
+                    kmeans_algorithm.hierarchical = {}\n\
+                    note = \"x\"\n";
+        let flat: Vec<(String, String)> = flatten_options_toml(body)
+            .into_iter()
+            .map(|s| {
+                assert_eq!(s.source, "option");
+                (s.name, s.value)
+            })
+            .collect();
+        let expect = |n: &str, v: &str| (n.to_string(), v.to_string());
+        assert!(
+            flat.contains(&expect("residual_quantization", "true")),
+            "{flat:?}"
+        );
+        assert!(
+            flat.contains(&expect("build.internal.lists", "[1000, 10]")),
+            "{flat:?}"
+        );
+        assert!(
+            flat.contains(&expect("build.internal.note", "x")),
+            "{flat:?}"
+        );
+        assert!(
+            flat.iter()
+                .any(|(n, _)| n == "build.internal.kmeans_algorithm.hierarchical"),
+            "{flat:?}"
+        );
+        assert_eq!(flat.len(), 4);
+    }
+
+    #[test]
+    fn options_toml_that_does_not_parse_is_kept_whole() {
+        let flat = flatten_options_toml("lists = [");
+        assert_eq!(
+            flat,
+            vec![IndexSetting::new("options", "lists = [", "option")]
+        );
+    }
 
     fn idx(name: &str, params: toml::Value) -> IndexConfig {
         IndexConfig {

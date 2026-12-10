@@ -227,6 +227,7 @@ mod tests {
             monitor: None,
             cache: None,
             index_layout: None,
+            index_settings: None,
         }
     }
 

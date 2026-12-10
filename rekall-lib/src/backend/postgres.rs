@@ -12,7 +12,7 @@ use tracing::{debug, info};
 
 use crate::config::{ConnectionConfig, Metric, StorageKind};
 use crate::error::{Error, Result};
-use crate::metrics::{ExtensionInfo, PgRuntimeInfo};
+use crate::metrics::{ExtensionInfo, IndexSetting, PgRuntimeInfo};
 use crate::progress::{ProgressEvent, ProgressTx};
 
 use super::DataLoader;
@@ -814,6 +814,24 @@ impl PgConnection {
             )
             .await?;
         Ok(rows.iter().map(|r| r.get::<_, String>(0)).collect())
+    }
+
+    /// The options the index was created `WITH`, as stored in its catalog
+    /// entry. Defaults the extension fills in are not among them.
+    pub async fn explicit_index_options(&self, index_name: &str) -> Result<Vec<IndexSetting>> {
+        let rows = self
+            .client()
+            .query(
+                "SELECT o.option_name, o.option_value \
+                 FROM pg_class c, pg_options_to_table(c.reloptions) o \
+                 WHERE c.oid = $1::text::regclass",
+                &[&self.index_sql_name(index_name)],
+            )
+            .await?;
+        Ok(rows
+            .iter()
+            .map(|r| IndexSetting::new(r.get::<_, String>(0), r.get::<_, String>(1), "option"))
+            .collect())
     }
 
     pub fn index_sql_name(&self, index_name: &str) -> String {

@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::{ConnectionConfig, IndexConfig, Metric};
 use crate::error::Result;
+use crate::metrics::IndexSetting;
 
 use super::postgres::PgConnection;
 use super::{pg_backend_field_accessors, IndexBackend};
@@ -139,6 +140,37 @@ impl IndexBackend for PgPineconeBackend {
 
     fn build_params_json(&self) -> serde_json::Value {
         serde_json::to_value(&self.params).unwrap_or_default()
+    }
+
+    /// The explicit options, then the scan defaults the build calibrated
+    /// (probes and rescore pool) and the recall it measured for them.
+    /// pg_pinecone does not report the list count it chose.
+    async fn index_settings(&self) -> Result<Vec<IndexSetting>> {
+        let explicit = self.pg.explicit_index_options(&self.name).await?;
+        let rows = self
+            .pg
+            .client()
+            .query(
+                "SELECT v.name, v.value \
+                 FROM pinecone.index_calibration($1::text::regclass) c, \
+                 LATERAL (VALUES \
+                     ('nprobe', c.nprobe::text), \
+                     ('pool', c.pool::text), \
+                     ('target_recall', c.target_recall::text), \
+                     ('calib_recall', c.calib_recall::text), \
+                     ('calib_reached', c.calib_reached::text), \
+                     ('calib_samples', c.calib_samples::text), \
+                     ('queries_source', c.queries_source) \
+                 ) v(name, value) \
+                 WHERE v.value IS NOT NULL",
+                &[&self.pg.index_sql_name(&self.name)],
+            )
+            .await?;
+        let reported = rows
+            .iter()
+            .map(|r| IndexSetting::new(r.get::<_, String>(0), r.get::<_, String>(1), "calibrated"))
+            .collect();
+        Ok(super::merge_settings(explicit, reported))
     }
 }
 

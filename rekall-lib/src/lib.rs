@@ -843,9 +843,17 @@ impl Agent {
                 // Recover the persisted build result so reused indexes still
                 // report build time/size/workers (e.g. in the build-time
                 // graph) instead of silently dropping out.
-                if let Some(prior) =
+                if let Some(mut prior) =
                     crate::phase::index::load_build_result(&self.config, &idx_config.name)
                 {
+                    // A build log without settings gets them from the live
+                    // index, saved for the next reuse.
+                    if prior.index_settings.is_none() {
+                        prior.index_settings = backend.recorded_index_settings().await;
+                        if prior.index_settings.is_some() {
+                            crate::phase::index::save_build_result(&self.config, &prior);
+                        }
+                    }
                     index_builds.push(prior);
                 } else {
                     for output in self.outputs.iter_mut() {

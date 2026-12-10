@@ -20,7 +20,7 @@ use std::process::Command;
 
 use crate::config::PublishConfig;
 use crate::error::{Error, Result};
-use crate::metrics::RunSummary;
+use crate::metrics::{IndexBuildResult, IndexSetting, RunSummary};
 
 use super::compare::{self, Cell, ColumnMode};
 use super::report;
@@ -835,6 +835,25 @@ fn render_run_tables(compact: &CompactSummary) -> String {
     b
 }
 
+/// The settings to list for a build: those recorded from the index, or for
+/// results without them the config params that were set, labelled `config`.
+fn index_settings_for_page(ib: &IndexBuildResult) -> Vec<IndexSetting> {
+    if let Some(settings) = &ib.index_settings {
+        return settings.clone();
+    }
+    let Some(params) = ib.params.as_object() else {
+        return Vec::new();
+    };
+    params
+        .iter()
+        .filter(|(_, v)| !v.is_null())
+        .map(|(k, v)| {
+            let value = v.as_str().map_or_else(|| v.to_string(), str::to_string);
+            IndexSetting::new(k.as_str(), value, "config")
+        })
+        .collect()
+}
+
 /// Full per-run metadata page.
 fn render_run_page(
     summary: &RunSummary,
@@ -1017,14 +1036,15 @@ fn render_run_page(
             ));
         }
         b.push_str("</table>");
-        // Full per-index params, collapsible.
-        b.push_str("<details><summary>Index parameters</summary><pre>");
+        b.push_str("<details><summary>Index settings</summary><pre>");
         for ib in &summary.index_builds {
-            b.push_str(&esc(&format!(
-                "{}: {}\n",
-                ib.index_name,
-                serde_json::to_string(&ib.params).unwrap_or_default()
-            )));
+            b.push_str(&esc(&format!("{}:\n", ib.index_name)));
+            for s in index_settings_for_page(ib) {
+                b.push_str(&esc(&format!(
+                    "  {} = {} ({})\n",
+                    s.name, s.value, s.source
+                )));
+            }
         }
         b.push_str("</pre></details>");
     }
@@ -1398,6 +1418,55 @@ mod tests {
         assert!(html.contains("<td>testing new feature X</td>"));
         // Runs without a comment render a placeholder.
         assert!(html.contains("<td>—</td>"));
+    }
+
+    fn build(
+        name: &str,
+        params: serde_json::Value,
+        settings: Option<Vec<IndexSetting>>,
+    ) -> IndexBuildResult {
+        IndexBuildResult {
+            index_name: name.into(),
+            index_type: "prism".into(),
+            params,
+            build_time: std::time::Duration::from_secs(1),
+            index_size_bytes: 1,
+            parallel_workers: 0,
+            create_sql: None,
+            build_gucs: serde_json::Value::Null,
+            monitor: None,
+            cache: None,
+            index_layout: None,
+            index_settings: settings,
+        }
+    }
+
+    #[test]
+    fn run_page_lists_recorded_settings_or_the_params_that_were_set() {
+        let m = meta("cohere-5m", "2026-06-10", "09:56:42");
+        let mut summary = summary_for(&m);
+        summary.index_builds = vec![
+            build(
+                "recorded",
+                serde_json::json!({"nlist": 0, "fan_out": null}),
+                Some(vec![IndexSetting::new("nlist", "3162", "auto")]),
+            ),
+            build(
+                "older",
+                serde_json::json!({"nlist": 0, "fan_out": null, "format": "rabitq"}),
+                None,
+            ),
+        ];
+        let html = render_run_page(&summary, &m, &empty_compact(), &[]);
+        assert!(html.contains("<summary>Index settings</summary>"));
+        assert!(
+            html.contains("recorded:\n  nlist = 3162 (auto)\nolder:"),
+            "{html}"
+        );
+        assert!(html.contains("  nlist = 0 (config)"));
+        assert!(html.contains("  format = rabitq (config)"));
+        assert!(!html.contains("fan_out"));
+        assert!(!html.contains("null"));
     }
 
     #[test]
