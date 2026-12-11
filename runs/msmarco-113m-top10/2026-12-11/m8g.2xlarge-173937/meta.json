@@ -1,0 +1,26 @@
+{
+  "run_id": "msmarco-113m-top10/2026-12-11/m8g.2xlarge-173937",
+  "dataset": "msmarco-113m-top10",
+  "date": "2026-12-11",
+  "time": "17:39:37",
+  "timestamp": "2026-12-11T17:39:37+0000",
+  "instance_type": "m8g.2xlarge",
+  "hostname": "ip-172-31-20-102",
+  "cpu_model": "unknown",
+  "cpu_count": 8,
+  "memory_gb": 30.7,
+  "pg_version": "PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+  "rekall_commit": "3358bf6",
+  "extensions": {
+    "pageinspect": "1.13",
+    "pg_prewarm": "1.2",
+    "pg_search": "0.28.0",
+    "pg_vectorsearch": "0.3.0-dev (fbab34a)",
+    "vector": "0.8.7"
+  },
+  "peak_recall": 0.998,
+  "qps_at_peak": 1.8498085670110176,
+  "num_indexes": 1,
+  "s3_url": "s3://rekall-bench/runs/msmarco-113m-top10/2026-12-11/m8g.2xlarge-173937/",
+  "comment": "pg_vectorsearch main fbab34a, the candidate for the 0.3.0 release (adaptive probing and posting list read-ahead merged). Default settings; one sweep with fixed nprobe, one with prism.adaptive_probing = on at patience 2 and 8, where nprobe is the upper limit. ParadeDB arm copied from the 2026-12-08 pg_search 0.28.0 run"
+}
