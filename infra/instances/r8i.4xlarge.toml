@@ -83,7 +83,7 @@ maintenance_io_concurrency = "256"
 version = "v0.8.2"
 
 [pg_pinecone]
-version = "0.11.0"
+version = "0.15.0"
 
 # ----- Private-repo builds (set git_url in .local.toml) ----------------
 

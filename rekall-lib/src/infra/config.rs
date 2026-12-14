@@ -359,7 +359,7 @@ impl InfraConfig {
         self.pg_pinecone
             .as_ref()
             .and_then(|c| c.version.as_deref())
-            .unwrap_or("0.11.0")
+            .unwrap_or("0.15.0")
     }
 
     /// pg_search release, without the leading `v` of its git tag.
@@ -1105,7 +1105,7 @@ git_ref = "feat/parallel-build"
     #[test]
     fn pg_pinecone_version_defaults_and_overrides() {
         let mut cfg = InfraConfig::default();
-        assert_eq!(cfg.pg_pinecone_version(), "0.11.0");
+        assert_eq!(cfg.pg_pinecone_version(), "0.15.0");
         cfg = toml::from_str("[pg_pinecone]\nversion = \"0.10.0\"\n").unwrap();
         assert_eq!(cfg.pg_pinecone_version(), "0.10.0");
     }

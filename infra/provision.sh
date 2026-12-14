@@ -17,7 +17,7 @@
 #   REKALL_GIT_REF     — git ref for rekall (default: main)
 #   VECTORCHORD        — set to "1" to install VectorChord
 #   PG_PINECONE        — set to "1" to install pg_pinecone
-#   PG_PINECONE_VERSION — pg_pinecone release to build (default: 0.11.0)
+#   PG_PINECONE_VERSION — pg_pinecone release to build (default: 0.15.0)
 #   PARADEDB           — set to "1" to install ParadeDB's pg_search
 #   PARADEDB_VERSION   — pg_search release (default: 0.27.0)
 
@@ -31,7 +31,7 @@ REKALL_GIT_REF="${REKALL_GIT_REF:-main}"
 VECTORCHORD="${VECTORCHORD:-}"
 VECTORCHORD_VERSION="${VECTORCHORD_VERSION:-1.1.1}"
 PG_PINECONE="${PG_PINECONE:-}"
-PG_PINECONE_VERSION="${PG_PINECONE_VERSION:-0.11.0}"
+PG_PINECONE_VERSION="${PG_PINECONE_VERSION:-0.15.0}"
 PARADEDB="${PARADEDB:-}"
 PARADEDB_VERSION="${PARADEDB_VERSION:-0.27.0}"
 PG_PORT="${PG_PORT:-5432}"
