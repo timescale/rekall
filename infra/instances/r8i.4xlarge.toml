@@ -14,7 +14,8 @@
 #     to drop down for the query run (the EBS volume + index are preserved).
 #   - PRISM vs pg_pinecone at 10M (benchmarks/cohere-10m-prism-vs-pg_pinecone.toml).
 #     AVX-512 gives pg_pinecone's fastest scan kernel, and its in-memory
-#     build (~35 GB for cohere-10M) fits beside shared_buffers.
+#     build (~32 GB for cohere-10M) stays under its budget (half of this
+#     box's memory) and fits beside shared_buffers.
 # Do NOT build a 50M index here: the graph (~195 GiB) far exceeds the ~51 GiB
 # maintenance_work_mem, so the build spills to the slow on-disk path.
 #

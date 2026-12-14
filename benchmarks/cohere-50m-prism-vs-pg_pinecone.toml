@@ -2,13 +2,16 @@
 # suite: PRISM's auto settings and pg_pinecone 0.15's calibrated native
 # index, each swept over its query-time knobs.
 #
-# No HNSW arm, so the box is sized by pg_pinecone's build alone. It holds
-# every vector in one backend, an estimated 155-175 GB at 50M, unless the
-# vectors pass half the machine's memory. Then it switches to a sampled
-# build that probes fewer lists, a different index from the 10M suite's.
-# Build on infra/instances/r8i.16xlarge.toml (512 GiB, 128 GB
+# No HNSW arm, so the build box is chosen by which pg_pinecone build to
+# measure. The in-memory build holds every vector in one backend, about
+# 160 GB at 50M (3.2 KB a row), and runs only while the vectors stay under
+# half the machine's memory. Past that, 0.15 trains on a block sample and
+# encodes the rows in one pass, in a few GB, and calibrates its own
+# defaults: a different index from the 10M suite's (on wiki_dpr 10M the
+# sampled build probed 23 lists at recall@10 0.968, the in-memory one 68
+# at 0.990). Build on infra/instances/r8i.16xlarge.toml (512 GiB, 128 GB
 # shared_buffers) to keep the in-memory build. The r8i.8xlarge (256 GiB)
-# would take the sampled one.
+# and smaller take the sampled one.
 #
 # The query run can move down to r8i.4xlarge with `rekall infra resize`.
 # The ~155 GB heap no longer fits in RAM there, so it measures rescoring

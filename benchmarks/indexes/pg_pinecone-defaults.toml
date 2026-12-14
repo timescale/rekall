@@ -11,7 +11,12 @@
 # nothing else runs during the build.
 #
 # The build buffers every vector in backend memory (about 3.2 KB a 768-d
-# row, so ~32 GB at 10M) on top of shared_buffers. Size the box for it.
+# row, so ~32 GB at 10M) on top of shared_buffers. From 0.15, when the
+# vectors pass half the machine's memory (or maintenance_work_mem, if
+# larger; rekall caps that at 40% of RAM), the build instead trains on a
+# block sample and encodes the rows in one pass, in a few GB. That index
+# calibrates its own defaults, so its (0, 0) point is not the in-memory
+# build's.
 #
 # The sweep is the extension's two session knobs. (0, 0) is the
 # calibrated out-of-the-box point.
