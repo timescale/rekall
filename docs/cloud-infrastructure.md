@@ -211,7 +211,7 @@ rather than being skipped.
 | `pg_vectorsearch` | provision.sh | built when `[pg_vectorsearch] git_url` is set |
 | `vectorchord` | provision.sh | built from source at `[vectorchord] version`, preloaded |
 | `paradedb` | provision.sh | ParadeDB's pg_search `.deb` at `[paradedb] version` (default `0.27.0`), preloaded |
-| `pg_pinecone` | provision.sh | built from source at `[pg_pinecone] version` (default `0.11.0`, tag `v<version>`); needs `pgvector` and `pg_version` 17 or 18 |
+| `pg_pinecone` | provision.sh | built from source at `[pg_pinecone] version` (default `0.15.0`, tag `v<version>`); needs `pgvector` and `pg_version` 17 or 18 |
 
 Provisioning merges the required libraries into the server's effective
 `shared_preload_libraries`, preserving existing entries, then restarts

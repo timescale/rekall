@@ -1,6 +1,6 @@
 # PRISM vs pg_pinecone's native engine, cohere-10M. Both sides run their
 # defaults: PRISM's auto settings (the prism-defaults arm) and pg_pinecone
-# 0.11's calibrated native index, each swept over its query-time knobs.
+# 0.15's calibrated native index, each swept over its query-time knobs.
 #
 # Runs on infra/instances/r8i.4xlarge.toml (16 vCPU, 128 GiB, AVX-512):
 # the 10M heap (~31 GB) and both indexes stay in memory, and pg_pinecone's
