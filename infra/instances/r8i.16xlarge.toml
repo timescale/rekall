@@ -17,7 +17,9 @@
 # Also the build box for pg_pinecone at 50M
 # (benchmarks/cohere-50m-prism-vs-pg_pinecone.toml): its native build holds
 # every vector in backend memory, ~160 GB at cohere-50M, next to 128 GB of
-# shared_buffers.
+# shared_buffers. That is under the build's budget, half of this box's
+# memory, so it stays in memory; a box under ~290 GiB takes 0.15's sampled
+# build instead.
 #
 # This file is the canonical, committed config for this instance type.
 # Personal/machine-specific overrides go in `r8i.16xlarge.local.toml`
