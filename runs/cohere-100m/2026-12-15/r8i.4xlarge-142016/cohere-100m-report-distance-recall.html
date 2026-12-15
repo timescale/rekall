@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Recall vs QPS (ann-benchmarks distance method)</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; background: white; }
+  body { display: flex; flex-direction: column; font-family: sans-serif; }
+  #header { flex: 0 0 auto; padding: 10px 16px 6px; text-align: center; }
+  #header .title { font-size: 20px; font-weight: 600; color: #222; }
+  #header .meta { margin-top: 4px; font-size: 12px; color: #555; }
+  #plot { flex: 1 1 auto; min-height: 0; width: 100%; }
+</style>
+</head>
+<body>
+<div id="header"><div class="title">Recall vs QPS (ann-benchmarks distance method)</div><div class="meta">“0.3.0: posting list read-ahead on vs off, disk-cold, shared_buffers 4GB”<br>cohere-100m  |  2026-12-15  |  r8i.4xlarge, Intel(R) Xeon(R) 6975P-C, 16 vCPU, 124 GB<br>PG 18.7  |  shared_buffers=4 GB  |  work_mem=1 GB  |  max_parallel_maintenance_workers=8  |  pg_vectorsearch 0.3.0-dev (577f611), pgvector 1.0.0</div></div>
+<div id="plot"></div>
+<script>
+var traces = [{
+                x: [2.277542956961889, 2.8763855159214358, 3.534973842294289, 4.383039634929343, 5.228431239083855],
+                y: [5.257872717978084, 3.2075780271154097, 2.0625406320504514, 1.4466317859954003, 1.1353099311342183],
+                customdata: [0.9070000000000007, 0.9466666666666672, 0.971666666666667, 0.9876666666666667, 0.9946666666666666],
+                text: ["<br>Disk read/query: 13.6 MB<br>Blks read/query: 1149.5 (idx 1092.8, heap 56.7)<br>Buffer hit: 0.9%<br>Disk busy: 91%","<br>Disk read/query: 22.8 MB<br>Blks read/query: 2022.2 (idx 1961.1, heap 61.1)<br>Buffer hit: 0.5%<br>Disk busy: 91%","<br>Disk read/query: 35.3 MB<br>Blks read/query: 3620.2 (idx 3554.8, heap 65.4)<br>Buffer hit: 0.3%<br>Disk busy: 91%","<br>Disk read/query: 49.3 MB<br>Blks read/query: 6754.7 (idx 6684.7, heap 70.0)<br>Buffer hit: 0.1%<br>Disk busy: 90%","<br>Disk read/query: 61.0 MB<br>Blks read/query: 12591.3 (idx 12517.3, heap 74.0)<br>Buffer hit: 0.1%<br>Disk busy: 89%"],
+                name: "prism-readahead-off",
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "rgb(31,119,180)", width: 3 },
+                marker: { color: "rgb(31,119,180)", size: 8 },
+                legendgroup: "prism-readahead-off",
+                hovertemplate: "<b>prism-readahead-off</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+            },{
+                x: [2.277542956961889, 2.8763855159214358, 3.534973842294289, 4.383039634929343, 5.228431239083855],
+                y: [10.059754944369551, 8.728452941069676, 6.813028691026422, 5.394900998531437, 4.2594749464498785],
+                customdata: [0.9070000000000007, 0.9466666666666672, 0.971666666666667, 0.9876666666666667, 0.9946666666666666],
+                text: ["<br>Disk read/query: 11.6 MB<br>Blks read/query: 1149.5 (idx 1092.8, heap 56.7)<br>Buffer hit: 0.9%<br>Disk busy: 86%","<br>Disk read/query: 19.7 MB<br>Blks read/query: 2022.2 (idx 1961.1, heap 61.1)<br>Buffer hit: 0.5%<br>Disk busy: 83%","<br>Disk read/query: 31.3 MB<br>Blks read/query: 3620.1 (idx 3554.7, heap 65.4)<br>Buffer hit: 0.3%<br>Disk busy: 79%","<br>Disk read/query: 45.1 MB<br>Blks read/query: 6754.6 (idx 6684.6, heap 70.0)<br>Buffer hit: 0.1%<br>Disk busy: 75%","<br>Disk read/query: 58.0 MB<br>Blks read/query: 12591.0 (idx 12517.0, heap 74.0)<br>Buffer hit: 0.1%<br>Disk busy: 71%"],
+                name: "prism-readahead-on",
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "rgb(255,127,14)", width: 3 },
+                marker: { color: "rgb(255,127,14)", size: 8 },
+                legendgroup: "prism-readahead-on",
+                hovertemplate: "<b>prism-readahead-on</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+            }];
+var layout = {
+  margin: { t: 20 },
+  xaxis: { title: "Recall@10", tickmode: "array", tickvals: [0.0, 0.4054651081081642, 0.8472978603872034, 1.3862943611198908, 1.7346010553881064, 2.1972245773362196, 2.5123056239761152, 2.9444389791664394, 3.6635616461296454, 4.595119850134589, 5.293304824724491, 6.906754778648553], ticktext: ["0.5", "0.6", "0.7", "0.8", "0.85", "0.9", "0.925", "0.95", "0.975", "0.99", "0.995", "0.999"], range: [0, 6.906754778648553], gridcolor: "#eeeeee" },
+  yaxis: { title: "Queries per second", type: "log", dtick: 1, tickformat: ",.1~f", gridcolor: "#eeeeee" },
+  legend: { x: 0.02, y: 0.02, xanchor: "left", yanchor: "bottom", bgcolor: "rgba(255,255,255,0.9)", bordercolor: "#cccccc", borderwidth: 1 },
+  hovermode: "closest",
+  plot_bgcolor: "white",
+  paper_bgcolor: "white"
+};
+Plotly.newPlot("plot", traces, layout, { responsive: true });
+function showAll() { var d = document.getElementById("plot"); d.data.forEach(function(_,i) { Plotly.restyle(d, {visible: true}, [i]); }); }
+function hideAll() { var d = document.getElementById("plot"); d.data.forEach(function(_,i) { Plotly.restyle(d, {visible: "legendonly"}, [i]); }); }
+</script>
+<div style="position:fixed;top:8px;right:8px;z-index:999;font-family:sans-serif;font-size:13px">
+  <button onclick="showAll()" style="cursor:pointer;padding:4px 10px">All</button>
+  <button onclick="hideAll()" style="cursor:pointer;padding:4px 10px">None</button>
+</div>
+</body>
+</html>
