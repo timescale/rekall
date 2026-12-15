@@ -1,0 +1,24 @@
+{
+  "run_id": "cohere-10m/2026-12-15/r8i.4xlarge-101246",
+  "dataset": "cohere-10m",
+  "date": "2026-12-15",
+  "time": "10:12:46",
+  "timestamp": "2026-12-15T10:12:46+0000",
+  "instance_type": "r8i.4xlarge",
+  "hostname": "ip-172-31-85-69",
+  "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+  "cpu_count": 16,
+  "memory_gb": 123.8,
+  "pg_version": "PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg26.04+5) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",
+  "rekall_commit": "a6a2bfd",
+  "extensions": {
+    "pg_prewarm": "1.2",
+    "pg_vectorsearch": "0.3.0-dev (854d6f2)",
+    "vector": "1.0.0"
+  },
+  "peak_recall": 0.9994399999999998,
+  "qps_at_peak": 28.025742070082632,
+  "num_indexes": 1,
+  "s3_url": "s3://rekall-bench/runs/cohere-10m/2026-12-15/r8i.4xlarge-101246/",
+  "comment": "0.3.0 prerelease"
+}
