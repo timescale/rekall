@@ -41,6 +41,41 @@ var traces = [{
                 marker: { color: "rgb(255,127,14)", size: 8 },
                 legendgroup: "prism-defaults-adaptive",
                 hovertemplate: "<b>prism-defaults-adaptive</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+            },{
+                x: [2.124062268044707, 2.5750731784607632, 3.00456649539873, 3.4819567153460085, 3.9641763699985693, 4.475174782538018, 4.934876890844475],
+                y: [528.7300543857023, 330.71147480848305, 211.8918539575234, 131.93617149675765, 81.97182638163882, 52.74055370007839, 33.36506350873015],
+                customdata: [0.8932199999999739, 0.9292399999999726, 0.9527799999999721, 0.9701699999999746, 0.9813699999999816, 0.9887399999999874, 0.9928599999999911],
+                text: ["<br>Disk read/query: 8.2 kB<br>Blks read/query: 1.2 (idx 0.0, heap 1.2)<br>Buffer hit: 98.2%<br>Disk busy: 19%","<br>Disk read/query: 1.1 kB<br>Blks read/query: 0.2 (idx 0.0, heap 0.2)<br>Buffer hit: 99.8%<br>Disk busy: 3%","<br>Disk read/query: 652 B<br>Blks read/query: 0.1 (idx 0.0, heap 0.1)<br>Buffer hit: 99.9%<br>Disk busy: 1%","<br>Disk read/query: 11.5 kB<br>Blks read/query: 1.7 (idx 0.0, heap 1.7)<br>Buffer hit: 97.9%<br>Disk busy: 9%","<br>Disk read/query: 10.2 kB<br>Blks read/query: 1.5 (idx 0.0, heap 1.5)<br>Buffer hit: 98.2%<br>Disk busy: 6%","<br>Disk read/query: 9.0 kB<br>Blks read/query: 1.3 (idx 0.0, heap 1.3)<br>Buffer hit: 98.5%<br>Disk busy: 3%","<br>Disk read/query: 8.8 kB<br>Blks read/query: 1.3 (idx 0.0, heap 1.3)<br>Buffer hit: 98.6%<br>Disk busy: 2%"],
+                name: "prism-defaults-adaptive-p4",
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "rgb(44,160,44)", width: 3 },
+                marker: { color: "rgb(44,160,44)", size: 8 },
+                legendgroup: "prism-defaults-adaptive-p4",
+                hovertemplate: "<b>prism-defaults-adaptive-p4</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+            },{
+                    x: [2.9758259936569353],
+                    y: [210.7679401560689],
+                    customdata: [0.9514699999999717],
+                    text: ["<br>Disk read/query: 134.2 kB<br>Blks read/query: 20.3 (idx 0.0, heap 20.3)<br>Buffer hit: 73.7%<br>Disk busy: 40%"],
+                    type: "scatter",
+                    mode: "markers",
+                    marker: { color: "rgb(44,160,44)", size: 5, opacity: 0.4 },
+                    legendgroup: "prism-defaults-adaptive-p4",
+                    showlegend: false,
+                    hovertemplate: "<b>prism-defaults-adaptive-p4</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
+                },{
+                x: [2.177382656536947, 2.7068561583794932, 3.2205411041866068, 3.2582938637387087, 3.819394833646731, 4.4158493166834045, 5.015590120545494, 5.574244107094734],
+                y: [518.8093822733828, 309.57423326975766, 182.0336765942372, 178.2030510429492, 105.88974765827211, 62.963597029704815, 38.58167794850229, 23.437468725627703],
+                customdata: [0.8981999999999755, 0.9374299999999742, 0.9615999999999758, 0.9629699999999762, 0.9785299999999805, 0.9880599999999878, 0.9934099999999924, 0.996219999999995],
+                text: ["<br>Disk read/query: 35 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 35 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 55 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 6 B<br>Blks read/query: 0.0 (idx 0.0, heap 0.0)<br>Buffer hit: 100.0%<br>Disk busy: 0%","<br>Disk read/query: 600 B<br>Blks read/query: 0.1 (idx 0.0, heap 0.1)<br>Buffer hit: 99.9%<br>Disk busy: 0%","<br>Disk read/query: 915 B<br>Blks read/query: 0.1 (idx 0.0, heap 0.1)<br>Buffer hit: 99.8%<br>Disk busy: 0%","<br>Disk read/query: 1.1 kB<br>Blks read/query: 0.2 (idx 0.0, heap 0.2)<br>Buffer hit: 99.8%<br>Disk busy: 0%","<br>Disk read/query: 972 B<br>Blks read/query: 0.1 (idx 0.0, heap 0.1)<br>Buffer hit: 99.8%<br>Disk busy: 0%"],
+                name: "prism-defaults-adaptive-p8",
+                type: "scatter",
+                mode: "lines+markers",
+                line: { color: "rgb(214,39,40)", width: 3 },
+                marker: { color: "rgb(214,39,40)", size: 8 },
+                legendgroup: "prism-defaults-adaptive-p8",
+                hovertemplate: "<b>prism-defaults-adaptive-p8</b><br>Recall: %{customdata:.4f}<br>QPS: %{y:.4~r}%{text}<extra></extra>"
             }];
 var layout = {
   margin: { t: 20 },
