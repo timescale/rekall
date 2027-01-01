@@ -17,7 +17,7 @@
 #   REKALL_GIT_REF     — git ref for rekall (default: main)
 #   VECTORCHORD        — set to "1" to install VectorChord
 #   PG_PINECONE        — set to "1" to install pg_pinecone
-#   PG_PINECONE_VERSION — pg_pinecone release to build (default: 0.15.0)
+#   PG_PINECONE_VERSION — pg_pinecone release to build (default: 0.16.0)
 #   PARADEDB           — set to "1" to install ParadeDB's pg_search
 #   PARADEDB_VERSION   — pg_search release (default: 0.27.0)
 
@@ -31,7 +31,7 @@ REKALL_GIT_REF="${REKALL_GIT_REF:-main}"
 VECTORCHORD="${VECTORCHORD:-}"
 VECTORCHORD_VERSION="${VECTORCHORD_VERSION:-1.1.1}"
 PG_PINECONE="${PG_PINECONE:-}"
-PG_PINECONE_VERSION="${PG_PINECONE_VERSION:-0.15.0}"
+PG_PINECONE_VERSION="${PG_PINECONE_VERSION:-0.16.0}"
 PARADEDB="${PARADEDB:-}"
 PARADEDB_VERSION="${PARADEDB_VERSION:-0.27.0}"
 PG_PORT="${PG_PORT:-5432}"
@@ -278,7 +278,7 @@ if [ "$PG_PINECONE" = "1" ]; then
         fi
         git checkout "v${PG_PINECONE_VERSION}"
 
-        # pg_pinecone pins pgrx exactly (pgrx = "=0.19.2"). Install the
+        # pg_pinecone pins pgrx exactly (pgrx = "=0.20.1"). Install the
         # matching cargo-pgrx under its own root so it never replaces the
         # one VectorChord's build installed into ~/.cargo/bin.
         PGRX_VERSION=$(sed -n 's/^pgrx = "=\{0,1\}\([0-9][^"]*\)"/\1/p' pg_pinecone/Cargo.toml | head -1)
